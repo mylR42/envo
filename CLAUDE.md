@@ -357,7 +357,7 @@ premier déploiement raté. Pour tout NOUVEAU projet :
    le `.env` existant, écrit À LA FOIS dans le `.env` et dans nginx, et arrêt net
    avec les ports pris si le port est occupé par un autre programme ;
 3. décaler aussi les minuteurs (sauvegarde de nuit) de ceux des voisins.
-Ports connus : Envo 3880 ; Pulso : 3890 était pris, port choisi à la réinstallation (3897 proposé) — le noter ici une fois confirmé.
+Ports PRIS sur le VPS au 28/11/2026 : 3010, 3870, 3871, 3880 (Envo), 3881, 3882, 3890 (programme node d'un voisin), 5432 (PostgreSQL) ; Pulso sur 3897.
 
 ## Versions
 
