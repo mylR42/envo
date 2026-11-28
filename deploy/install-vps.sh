@@ -26,7 +26,21 @@ main() {
   local DEPOT=${DEPOT:-https://github.com/mylR42/envo.git}
   local RACINE=/srv/envo
   local UTIL=envo
-  local PORT=3880
+  # Port de l'API (127.0.0.1 seulement) : PORT=… à l'installation, sinon celui déjà
+  # dans envo.env, sinon 3880. Le même va dans envo.env ET dans nginx. Leçon de
+  # Pulso (28/11/2026) : port déjà pris sur le VPS partagé → API en échec en boucle.
+  local PORT=${PORT:-}
+  if [[ -z $PORT && -f $RACINE/envo.env ]]; then PORT=$(sed -n 's/^PORT=\([0-9]\+\)$/\1/p' "$RACINE/envo.env" | tail -n 1); fi
+  PORT=${PORT:-3880}
+  [[ $PORT =~ ^[0-9]+$ && $PORT -ge 1024 && $PORT -le 65535 ]] || { echo "PORT invalide : $PORT" >&2; exit 1; }
+  # Port pris par un AUTRE programme (pas par l'API d'Envo en marche) : on s'arrête net.
+  if ss -ltnH "sport = :$PORT" 2>/dev/null | grep -q . && ! systemctl is-active --quiet envo-api.service; then
+    echo "Le port $PORT est déjà utilisé sur ce serveur :" >&2
+    ss -ltnp "sport = :$PORT" >&2 || true
+    echo "Choisissez un port libre, ex. : sudo PORT=3881 DOMAINE=$DOMAINE bash $0" >&2
+    echo "(ports déjà pris : ss -ltn | grep 127.0.0.1)" >&2
+    exit 1
+  fi
 
   # --- Paquets : seulement s'il en manque, sous le verrou apt partagé du VPS.
   local manquants=()
@@ -133,7 +147,8 @@ ecrire_configuration() {
       "SAUVEGARDE_S3_URL=" "SAUVEGARDE_S3_REGION=" "SAUVEGARDE_S3_CLE=" "SAUVEGARDE_S3_SECRET=" "SAUVEGARDE_PHRASE="; do
       local cle=${ligne%%=*}
       defaut=${ligne#*=}
-      echo "$cle=${valeur[$cle]-$defaut}"
+      # Le port suit TOUJOURS celui de l'installation (nginx le reçoit aussi).
+      if [[ $cle == PORT ]]; then echo "PORT=$PORT"; else echo "$cle=${valeur[$cle]-$defaut}"; fi
       unset "valeur[$cle]"
     done
     # Clés ajoutées à la main, inconnues de ce script : gardées telles quelles.

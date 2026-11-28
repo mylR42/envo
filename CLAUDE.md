@@ -346,6 +346,19 @@ minute, contrôle l'adresse publique et revient en arrière sinon. **Un merge su
 nginx : la route `…/turn` n'est pas mise en tampon (SSE, 600 s) ; le micro est
 autorisé (`Permissions-Policy`) — sans lui, plus de dictée.
 
+⚠️ **Port de l'API : TOUJOURS vérifier qu'il est libre sur le VPS** (demande du
+propriétaire, 28/11/2026, « mets en mémoire de vérifier ça pour les autres
+projets »). Le VPS est PARTAGÉ (bluetti, Ludix, Pixo, Envo, Pulso…) : Pulso a
+été installé sur 3890 déjà pris → `EADDRINUSE`, API en échec en boucle,
+premier déploiement raté. Pour tout NOUVEAU projet :
+1. demander la liste des ports pris (`ss -ltn | grep 127.0.0.1`) AVANT de
+   choisir le port par défaut, et ne jamais en reprendre un d'un autre projet ;
+2. garder dans `install-vps.sh` la garde de port : `PORT=…` réglable, relu dans
+   le `.env` existant, écrit À LA FOIS dans le `.env` et dans nginx, et arrêt net
+   avec les ports pris si le port est occupé par un autre programme ;
+3. décaler aussi les minuteurs (sauvegarde de nuit) de ceux des voisins.
+Ports connus : Envo 3880 ; Pulso : 3890 était pris, port choisi à la réinstallation (3897 proposé) — le noter ici une fois confirmé.
+
 ## Versions
 
 Monter `version` de `package.json` à CHAQUE livraison, et une ligne en tête de
